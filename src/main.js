@@ -862,14 +862,14 @@ function animate(now) {
       moveDir.addScaledVector(right, touchController.moveX);
     }
 
-    // Gentle auto-turn toward joystick direction when moving forward on touch devices
-    if (
-      isTouchDevice &&
-      touchController.lookTouchId === null &&
-      touchController.moveY > 0.15 &&
-      Math.abs(touchController.moveX) > 0.12
-    ) {
-      player.yaw -= touchController.moveX * dt * 1.35;
+    // Mobile/touch mode: turn toward joystick direction and keep view level ahead
+    if (isTouchDevice && touchController.lookTouchId === null) {
+      if (touchController.moveY >= -0.15 && Math.abs(touchController.moveX) > 0.12) {
+        player.yaw -= touchController.moveX * dt * 2.6;
+      }
+      if (isMoving) {
+        player.pitch = THREE.MathUtils.lerp(player.pitch, 0, dt * 4);
+      }
     }
 
     const isMoving = moveDir.lengthSq() > 0;
