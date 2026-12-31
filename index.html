@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>紙箱大亂鬥 | Cardboard Maze Brawler 3D</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="stat-box">
+          <div class="stat-label">HP 生命值</div>
+          <div class="bar-bg"><div id="hp-bar" class="bar-fill hp-fill"></div></div>
+          <div id="hp-text" class="stat-value">100 / 100</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">重拳蓄力 HEAVY</div>
+          <div class="bar-bg"><div id="heavy-bar" class="bar-fill heavy-fill"></div></div>
+        </div>
+        <div class="stat-box" id="charge-box">
+          <div class="stat-label">集氣絕招 CHARGE</div>
+          <div class="bar-bg"><div id="charge-bar" class="bar-fill charge-fill"></div></div>
+          <div id="charge-text" class="stat-value">0 / 20</div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div class="stage-badge">迷宮關卡 <span id="stage-num">1</span>｜<span id="theme-name">📦 紙箱物流倉庫</span></div>
+        <div class="objective-text">目標：擊退紙箱人並找到 <span class="exit-highlight">綠色出口</span></div>
+      </div>
+
+      <div class="hud-top-right">
+        <canvas id="minimap" width="160" height="160"></canvas>
+        <div class="score-line">擊破紙箱：<span id="kills-count">0</span></div>
+        <div id="combo-badge" class="combo-badge hidden">COMBO x<span id="combo-count">0</span>!</div>
+      </div>
+
+      <div id="crosshair">
+        <div class="ch-dot"></div>
+        <div class="ch-hitmark" id="hitmark">✕</div>
+      </div>
+
+      <div id="dodge-toast">⚡ 完美閃避 DODGE!</div>
+      <div id="damage-vignette"></div>
+      <div id="punch-flash"></div>
+
+      <!-- Tablet / Touch Controls -->
+      <div id="touch-controls" class="hidden">
+        <div id="joystick-zone">
+          <div id="joystick-base">
+            <div id="joystick-knob"></div>
+          </div>
+          <div class="touch-hint">移動 / 推滿衝刺</div>
+        </div>
+
+        <div id="touch-look-zone"></div>
+
+        <button id="btn-touch-pause" class="touch-pause-btn" type="button">⏸</button>
+
+        <div class="touch-actions">
+          <div class="touch-row-top">
+            <button id="btn-dodge-left" class="touch-btn small-btn" type="button">◀ 閃</button>
+            <button id="btn-dodge-right" class="touch-btn small-btn" type="button">閃 ▶</button>
+            <button id="btn-touch-jump" class="touch-btn small-btn" type="button">⬆ 跳</button>
+          </div>
+          <div class="touch-row-mid">
+            <button id="btn-touch-heavy-punch" class="touch-btn heavy-btn" type="button">💥 右重拳</button>
+          </div>
+          <div class="touch-row-bottom">
+            <button id="btn-touch-guard" class="touch-btn guard-btn" type="button">🛡️ 防禦</button>
+            <button id="btn-touch-left-punch" class="touch-btn jab-btn" type="button">🥊 左拳</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start / Title Screen -->
+    <div id="overlay-start" class="overlay">
+      <div class="panel">
+        <h1>📦 紙箱大亂鬥 3D</h1>
+        <p class="subtitle">Cardboard Maze Brawler</p>
+        <div class="controls-grid">
+          <div><kbd>W A S D</kbd> 移動</div>
+          <div><kbd>滑鼠</kbd> 轉動視角</div>
+          <div><kbd>左鍵</kbd> 出左拳（快拳）</div>
+          <div><kbd>右鍵</kbd> / <kbd>R</kbd> 出右重拳（可破防）</div>
+          <div><kbd>F</kbd> 按住雙手防禦</div>
+          <div><kbd>Q</kbd> / <kbd>E</kbd>（或雙擊 <kbd>A</kbd>/<kbd>D</kbd>）左右閃躲</div>
+          <div><kbd>Shift</kbd> 衝刺</div>
+          <div><kbd>Space</kbd> 跳躍</div>
+        </div>
+        <label class="fullscreen-toggle">
+          <input type="checkbox" id="chk-fullscreen" />
+          <span>🖥️ 全螢幕遊玩（PC / 平板）</span>
+        </label>
+        <button id="btn-start" class="btn-primary">進入迷宮開打！</button>
+        <button id="btn-open-custom" class="btn-secondary">🎨 自製紙箱人（已儲存 <span id="custom-count">0</span> 隻）</button>
+      </div>
+    </div>
+
+    <!-- Custom Cardboard Box Creator -->
+    <div id="overlay-custom" class="overlay hidden">
+      <div class="panel custom-panel">
+        <h2>🎨 自製紙箱人工作坊</h2>
+        <div class="custom-workspace">
+          <div class="custom-scroll">
+          <div class="custom-section">
+            <div class="custom-title">頭部紙箱設定</div>
+            <div class="slider-row">
+              <label>頭寬 <span id="val-hw">0.68</span></label>
+              <input type="range" id="rng-hw" min="0.4" max="1.2" step="0.04" value="0.68" />
+            </div>
+            <div class="slider-row">
+              <label>頭高 <span id="val-hh">0.64</span></label>
+              <input type="range" id="rng-hh" min="0.4" max="1.2" step="0.04" value="0.64" />
+            </div>
+            <div class="brand-row">
+              <label>頭部圖案</label>
+              <select id="sel-head-brand">
+                <option value="kraft">經典牛皮紙箱</option>
+                <option value="pchome">PChome 24h</option>
+                <option value="momo">momo 購物網</option>
+                <option value="coupang">Coupang 酷澎</option>
+                <option value="photo">上傳照片</option>
+              </select>
+              <input type="file" id="inp-head-photo" accept="image/*" class="hidden" />
+              <span id="lbl-head-photo" class="photo-status"></span>
+            </div>
+          </div>
+
+          <div class="custom-section">
+            <div class="custom-title">身體紙箱設定</div>
+            <div class="slider-row">
+              <label>身寬 <span id="val-tw">0.95</span></label>
+              <input type="range" id="rng-tw" min="0.55" max="1.6" step="0.05" value="0.95" />
+            </div>
+            <div class="slider-row">
+              <label>身高 <span id="val-th">1.05</span></label>
+              <input type="range" id="rng-th" min="0.6" max="1.7" step="0.05" value="1.05" />
+            </div>
+            <div class="slider-row">
+              <label>身深 <span id="val-td">0.72</span></label>
+              <input type="range" id="rng-td" min="0.45" max="1.3" step="0.05" value="0.72" />
+            </div>
+            <div class="brand-row">
+              <label>身體圖案</label>
+              <select id="sel-body-brand">
+                <option value="kraft">經典牛皮紙箱</option>
+                <option value="pchome">PChome 24h</option>
+                <option value="momo">momo 購物網</option>
+                <option value="coupang">Coupang 酷澎</option>
+                <option value="photo">上傳照片</option>
+              </select>
+              <input type="file" id="inp-body-photo" accept="image/*" class="hidden" />
+              <span id="lbl-body-photo" class="photo-status"></span>
+            </div>
+          </div>
+
+          <div class="custom-section">
+            <div class="custom-title">手腳長度與出拳速度</div>
+            <div class="slider-row">
+              <label>手臂長度 <span id="val-arm">0.75</span></label>
+              <input type="range" id="rng-arm" min="0.4" max="1.4" step="0.05" value="0.75" />
+            </div>
+            <div class="slider-row">
+              <label>腿部長度 <span id="val-leg">0.55</span></label>
+              <input type="range" id="rng-leg" min="0.3" max="1.1" step="0.05" value="0.55" />
+            </div>
+            <div class="brand-row">
+              <label>出拳速度</label>
+              <select id="sel-punch-speed">
+                <option value="fast">⚡ 快速連打</option>
+                <option value="normal" selected>🥊 標準節奏</option>
+                <option value="slow">💥 慢蓄重拳</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="fullscreen-toggle">
+            <input type="checkbox" id="chk-only-custom" />
+            <span>迷宮只出現我自製的紙箱人</span>
+          </label>
+
+          <div id="custom-box-list" class="custom-list"></div>
+          </div>
+
+          <div class="custom-preview-col">
+            <canvas id="custom-preview-canvas" width="320" height="360"></canvas>
+            <div class="preview-hint">即時 3D 預覽（可左右拖曳旋轉）</div>
+          </div>
+        </div>
+
+        <div class="custom-actions">
+          <button id="btn-save-custom" class="btn-primary">＋ 新增這隻紙箱人</button>
+          <button id="btn-close-custom" class="btn-secondary">返回主選單</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="panel">
+        <h2>⏸ 遊戲暫停</h2>
+        <p>點擊下方按鈕繼續探險</p>
+        <button id="btn-resume" class="btn-primary">繼續遊戲</button>
+        <button id="btn-restart-pause" class="btn-secondary">重新開始本關</button>
+      </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="overlay-win" class="overlay hidden">
+      <div class="panel win-panel">
+        <h2>🎉 成功逃出迷宮！</h2>
+        <p id="win-stats">擊破紙箱人：0 | 耗時：0s</p>
+        <button id="btn-next-stage" class="btn-primary">挑戰下一座迷宮 →</button>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="overlay-lose" class="overlay hidden">
+      <div class="panel lose-panel">
+        <h2>💥 你被紙箱人淹沒了！</h2>
+        <p id="lose-stats">擊破紙箱人：0</p>
+        <button id="btn-retry" class="btn-primary">再戰一次</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
