@@ -59,6 +59,38 @@ export function pickRandomStartCell(grid) {
 }
 
 /**
+ * Picks an initial yaw facing the longest open corridor from the start cell.
+ */
+export function pickOpenStartYaw(grid, startCell) {
+  const size = grid.length;
+  const dirs = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ];
+  let bestDist = 0;
+  let bestDir = dirs[0];
+
+  for (const [dx, dy] of dirs) {
+    let dist = 0;
+    let cx = startCell.gx + dx;
+    let cy = startCell.gy + dy;
+    while (cx > 0 && cx < size - 1 && cy > 0 && cy < size - 1 && grid[cy][cx] === 0) {
+      dist++;
+      cx += dx;
+      cy += dy;
+    }
+    if (dist > bestDist) {
+      bestDist = dist;
+      bestDir = [dx, dy];
+    }
+  }
+
+  return Math.atan2(-bestDir[0], -bestDir[1]);
+}
+
+/**
  * Generates a 2D maze grid (1 = wall, 0 = floor).
  * Size must be odd (e.g. 11, 13, 15).
  */

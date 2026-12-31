@@ -5,6 +5,7 @@ import {
   buildMazeScene,
   generateMazeGrid,
   gridToWorld,
+  pickOpenStartYaw,
   pickRandomStartCell,
   resolveMazeCollision,
   worldToGrid,
@@ -216,7 +217,7 @@ function loadStage(stageIndex) {
   player.pos.set(startPos.x, 1.65, startPos.z);
   player.velY = 0;
   player.onGround = true;
-  player.yaw = Math.random() * Math.PI * 2;
+  player.yaw = pickOpenStartYaw(grid, startCell);
   player.pitch = 0;
   player.hp = player.maxHp;
   player.combo = 0;
@@ -859,6 +860,16 @@ function animate(now) {
     }
     if (Math.abs(touchController.moveX) > 0.05) {
       moveDir.addScaledVector(right, touchController.moveX);
+    }
+
+    // Gentle auto-turn toward joystick direction when moving forward on touch devices
+    if (
+      isTouchDevice &&
+      touchController.lookTouchId === null &&
+      touchController.moveY > 0.15 &&
+      Math.abs(touchController.moveX) > 0.12
+    ) {
+      player.yaw -= touchController.moveX * dt * 1.35;
     }
 
     const isMoving = moveDir.lengthSq() > 0;
