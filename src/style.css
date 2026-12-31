@@ -456,7 +456,7 @@ kbd {
   bottom: 28px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 12px;
   pointer-events: none;
 }
