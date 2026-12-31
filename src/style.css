@@ -655,10 +655,22 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   background: rgba(255, 255, 255, 0.06);
   padding: 7px 12px;
   border-radius: 8px;
   font-size: 13px;
+}
+
+.custom-item.editing {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+}
+
+.custom-item-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .custom-item button {
@@ -666,16 +678,63 @@ kbd {
   color: #fff;
   border: none;
   border-radius: 6px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   cursor: pointer;
   font-size: 12px;
   font-weight: 700;
+}
+
+.custom-item button.btn-edit-box {
+  background: #0ea5e9;
 }
 
 .custom-actions {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* Collapsible start-screen controls */
+.controls-accordion {
+  margin-bottom: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.controls-accordion summary {
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #cbd5e1;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controls-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.controls-accordion summary::after {
+  content: '▾';
+  font-size: 14px;
+  color: #94a3b8;
+  transition: transform 0.15s ease;
+}
+
+.controls-accordion[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.controls-accordion .controls-grid {
+  margin-bottom: 0;
+  border-radius: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* Compact HUD on phones / small screens */

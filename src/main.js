@@ -495,6 +495,57 @@ try {
 
 let pendingHeadPhoto = null;
 let pendingBodyPhoto = null;
+let editingCustomIndex = -1;
+
+const btnSaveCustom = document.getElementById('btn-save-custom');
+const btnCancelEdit = document.getElementById('btn-cancel-edit');
+
+function resetCustomEditing() {
+  editingCustomIndex = -1;
+  if (btnSaveCustom) btnSaveCustom.textContent = '＋ 新增這隻紙箱人';
+  if (btnCancelEdit) btnCancelEdit.classList.add('hidden');
+}
+
+function loadCustomSpecToForm(box) {
+  const setSlider = (rngId, valId, value) => {
+    const rng = document.getElementById(rngId);
+    const val = document.getElementById(valId);
+    if (rng) rng.value = String(value);
+    if (val) val.textContent = String(value);
+  };
+
+  setSlider('rng-hw', 'val-hw', box.headSize?.[0] ?? 0.68);
+  setSlider('rng-hh', 'val-hh', box.headSize?.[1] ?? 0.64);
+  setSlider('rng-tw', 'val-tw', box.torsoSize?.[0] ?? 0.95);
+  setSlider('rng-th', 'val-th', box.torsoSize?.[1] ?? 1.05);
+  setSlider('rng-td', 'val-td', box.torsoSize?.[2] ?? 0.72);
+  setSlider('rng-arm', 'val-arm', box.armLen ?? 0.75);
+  setSlider('rng-leg', 'val-leg', box.legLen ?? 0.55);
+
+  const headBrand = box.headSkin?.brand || 'kraft';
+  const bodyBrand = box.bodySkin?.brand || 'kraft';
+  const selHead = document.getElementById('sel-head-brand');
+  const selBody = document.getElementById('sel-body-brand');
+  const selSpeed = document.getElementById('sel-punch-speed');
+  if (selHead) selHead.value = headBrand;
+  if (selBody) selBody.value = bodyBrand;
+  if (selSpeed) selSpeed.value = box.punchSpeed || 'normal';
+
+  pendingHeadPhoto = box.headSkin?.photoDataUrl || null;
+  pendingBodyPhoto = box.bodySkin?.photoDataUrl || null;
+
+  const inpHead = document.getElementById('inp-head-photo');
+  const lblHead = document.getElementById('lbl-head-photo');
+  if (inpHead) inpHead.classList.toggle('hidden', headBrand !== 'photo');
+  if (lblHead) lblHead.textContent = headBrand === 'photo' && pendingHeadPhoto ? '✓ 已載入照片' : '';
+
+  const inpBody = document.getElementById('inp-body-photo');
+  const lblBody = document.getElementById('lbl-body-photo');
+  if (inpBody) inpBody.classList.toggle('hidden', bodyBrand !== 'photo');
+  if (lblBody) lblBody.textContent = bodyBrand === 'photo' && pendingBodyPhoto ? '✓ 已載入照片' : '';
+
+  refreshPreview();
+}
 
 function saveCustomBoxes() {
   try {
@@ -519,18 +570,42 @@ function renderCustomList() {
   };
   customBoxes.forEach((box, idx) => {
     const row = document.createElement('div');
-    row.className = 'custom-item';
+    row.className = idx === editingCustomIndex ? 'custom-item editing' : 'custom-item';
     const hName = brandLabels[box.headSkin.brand] || '牛皮';
     const bName = brandLabels[box.bodySkin.brand] || '牛皮';
     row.innerHTML = `<span>#${idx + 1} 頭:${hName} / 身:${bName} (${box.punchSpeed})</span>`;
+
+    const btns = document.createElement('div');
+    btns.className = 'custom-item-btns';
+
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'btn-edit-box';
+    edit.textContent = '修改';
+    edit.onclick = () => {
+      editingCustomIndex = idx;
+      loadCustomSpecToForm(box);
+      if (btnSaveCustom) btnSaveCustom.textContent = `💾 儲存修改 (#${idx + 1})`;
+      if (btnCancelEdit) btnCancelEdit.classList.remove('hidden');
+      renderCustomList();
+    };
+
     const del = document.createElement('button');
+    del.type = 'button';
     del.textContent = '刪除';
     del.onclick = () => {
       customBoxes.splice(idx, 1);
+      if (editingCustomIndex === idx) {
+        resetCustomEditing();
+      } else if (editingCustomIndex > idx) {
+        editingCustomIndex--;
+      }
       saveCustomBoxes();
       renderCustomList();
     };
-    row.appendChild(del);
+
+    btns.append(edit, del);
+    row.appendChild(btns);
     listEl.appendChild(row);
   });
 }
@@ -648,11 +723,24 @@ document.getElementById('btn-open-custom')?.addEventListener('click', () => {
 
 document.getElementById('btn-close-custom')?.addEventListener('click', () => {
   if (boxPreview) boxPreview.stop();
+  resetCustomEditing();
+  renderCustomList();
   showOverlay(overlayStart);
 });
 
-document.getElementById('btn-save-custom')?.addEventListener('click', () => {
-  customBoxes.push(readCurrentCustomSpec());
+btnCancelEdit?.addEventListener('click', () => {
+  resetCustomEditing();
+  renderCustomList();
+});
+
+btnSaveCustom?.addEventListener('click', () => {
+  const spec = readCurrentCustomSpec();
+  if (editingCustomIndex >= 0 && editingCustomIndex < customBoxes.length) {
+    customBoxes[editingCustomIndex] = spec;
+    resetCustomEditing();
+  } else {
+    customBoxes.push(spec);
+  }
   saveCustomBoxes();
   renderCustomList();
 });

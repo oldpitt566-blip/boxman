@@ -83,16 +83,19 @@
       <div class="panel">
         <h1>📦 紙箱大亂鬥 3D</h1>
         <p class="subtitle">Cardboard Maze Brawler</p>
-        <div class="controls-grid">
-          <div><kbd>W A S D</kbd> 移動</div>
-          <div><kbd>滑鼠</kbd> 轉動視角</div>
-          <div><kbd>左鍵</kbd> 出左拳（快拳）</div>
-          <div><kbd>右鍵</kbd> / <kbd>R</kbd> 出右重拳（可破防）</div>
-          <div><kbd>F</kbd> 按住雙手防禦</div>
-          <div><kbd>Q</kbd> / <kbd>E</kbd>（或雙擊 <kbd>A</kbd>/<kbd>D</kbd>）左右閃躲</div>
-          <div><kbd>Shift</kbd> 衝刺</div>
-          <div><kbd>Space</kbd> 跳躍</div>
-        </div>
+        <details class="controls-accordion">
+          <summary>📖 操作說明（點擊展開）</summary>
+          <div class="controls-grid">
+            <div><kbd>W A S D</kbd> 移動</div>
+            <div><kbd>滑鼠</kbd> 轉動視角</div>
+            <div><kbd>左鍵</kbd> 出左拳（快拳）</div>
+            <div><kbd>右鍵</kbd> / <kbd>R</kbd> 出右重拳（可破防）</div>
+            <div><kbd>F</kbd> 按住雙手防禦</div>
+            <div><kbd>Q</kbd> / <kbd>E</kbd>（或雙擊 <kbd>A</kbd>/<kbd>D</kbd>）左右閃躲</div>
+            <div><kbd>Shift</kbd> 衝刺</div>
+            <div><kbd>Space</kbd> 跳躍</div>
+          </div>
+        </details>
         <label class="fullscreen-toggle">
           <input type="checkbox" id="chk-fullscreen" />
           <span>🖥️ 全螢幕遊玩（PC / 平板）</span>
@@ -196,6 +199,7 @@
 
         <div class="custom-actions">
           <button id="btn-save-custom" class="btn-primary">＋ 新增這隻紙箱人</button>
+          <button id="btn-cancel-edit" class="btn-secondary hidden">取消修改</button>
           <button id="btn-close-custom" class="btn-secondary">返回主選單</button>
         </div>
       </div>
