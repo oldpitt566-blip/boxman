@@ -862,6 +862,9 @@ function animate(now) {
       moveDir.addScaledVector(right, touchController.moveX);
     }
 
+    const isMoving = moveDir.lengthSq() > 0;
+    if (isMoving && moveDir.lengthSq() > 1) moveDir.normalize();
+
     // Mobile/touch mode: turn toward joystick direction and keep view level ahead
     if (isTouchDevice && touchController.lookTouchId === null) {
       if (touchController.moveY >= -0.15 && Math.abs(touchController.moveX) > 0.12) {
@@ -871,9 +874,6 @@ function animate(now) {
         player.pitch = THREE.MathUtils.lerp(player.pitch, 0, dt * 4);
       }
     }
-
-    const isMoving = moveDir.lengthSq() > 0;
-    if (isMoving && moveDir.lengthSq() > 1) moveDir.normalize();
 
     player.isGuarding = (Boolean(keys['KeyF']) || touchController.isGuarding) && player.punchCooldown <= 0;
     player.guardAnim = THREE.MathUtils.lerp(player.guardAnim, player.isGuarding ? 1 : 0, dt * 14);
